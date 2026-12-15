@@ -133,7 +133,7 @@ def request_credential_identity(
 
 
 class RedisRateLimiter:
-    def __init__(self, redis_url: str, *, operation_timeout_seconds: float = 0.5) -> None:
+    def __init__(self, redis_url: str, *, operation_timeout_seconds: float = 3.0) -> None:
         self._redis = Redis.from_url(
             redis_url,
             encoding="utf-8",
