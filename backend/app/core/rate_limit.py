@@ -134,28 +134,35 @@ def request_credential_identity(
 
 class RedisRateLimiter:
     def __init__(self, redis_url: str, *, operation_timeout_seconds: float = 3.0) -> None:
-        self._redis = Redis.from_url(
-            redis_url,
-            encoding="utf-8",
-            decode_responses=True,
-            socket_connect_timeout=operation_timeout_seconds,
-            socket_timeout=operation_timeout_seconds,
-        )
+        self._redis_url = redis_url
         self._operation_timeout_seconds = operation_timeout_seconds
 
     async def check(self, *, rule: RateLimitRule, identity: str) -> tuple[bool, int, int]:
         identity_digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()
         key = f"rate-limit:v1:{rule.name}:{identity_digest}"
-        result = await asyncio.wait_for(
-            self._redis.eval(RATE_LIMIT_SCRIPT, 1, key, rule.window_seconds),
-            timeout=self._operation_timeout_seconds,
+        # Use a short-lived connection so idle sockets do not trigger Redis's
+        # default tcp-keepalive (300s) and block Railway App Sleeping on both
+        # backend and redis.
+        client = Redis.from_url(
+            self._redis_url,
+            encoding="utf-8",
+            decode_responses=True,
+            socket_connect_timeout=self._operation_timeout_seconds,
+            socket_timeout=self._operation_timeout_seconds,
         )
+        try:
+            result = await asyncio.wait_for(
+                client.eval(RATE_LIMIT_SCRIPT, 1, key, rule.window_seconds),
+                timeout=self._operation_timeout_seconds,
+            )
+        finally:
+            await client.aclose()
         count = int(result[0])
         retry_after = max(int(result[1]), 1)
         return count <= rule.limit, max(rule.limit - count, 0), retry_after
 
     async def aclose(self) -> None:
-        await self._redis.aclose()
+        return None
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
