@@ -49,6 +49,7 @@ When behavior conflicts with assumptions or older guidance, follow the PRD and u
 - Database schema source of truth: `docs/database_schema.md`
 - Model roles, per-model reasoning and provider routing: `shared/model-config.json` (copies bundled in `agents/` and `backend/app/core/`; tests enforce they match)
 - Backend/database migration runbook: `docs/backend-database-migration-runbook.md`
+- Production deployment guide: `docs/deployment.md`
 - Task tracking: `docs/build-plan.md`
 - Decisions log: `docs/decisions-made/`
 - Task implementation notes: `docs/task-output/`

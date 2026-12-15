@@ -49,6 +49,7 @@ For detailed architecture, schema designs, and setup workflows, consult the foll
 *   [Database Schema](docs/database_schema.md)
 *   [Development Build Plan](docs/build-plan.md)
 *   [Technical Decisions Log](docs/decisions-made/)
+*   [Production Deployment Guide](docs/deployment.md)
 *   [Database Migration Runbook](docs/backend-database-migration-runbook.md)
 
 ***
